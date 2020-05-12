@@ -36,7 +36,7 @@ pluginManagement {
 
 Create a file called `grade.yaml` in the root of the project. Students will change this to indicate what checkpoint they're working on and whether they'd like to use provided components. For now, all it needs to contain is:
 
-   useProvided: false
+    useProvided: false
 
 This tells eMPire not to swap out anything for provided components. We will work more with this file in later chapters.
 
@@ -109,4 +109,4 @@ My changes from top to bottom:
 * We want the latest JUnit 4 revision, version 4.13.
 * The two new `testImplementation` dependencies are needed for writing Robolectric tests.
 * Since we're not running true Android tests, we don't need any `androidTestImplementation` dependencies.
-* The `eMPire` block configures eMPire. For the project to be able to sync we just need to tell eMPire where to find the student configuration file we created.
+* The `eMPire` block configures eMPire. For the project to be able to sync we just need to tell eMPire where to find the student configuration file we created. We'll add a lot more to this block as we go.
