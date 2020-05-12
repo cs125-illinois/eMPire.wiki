@@ -1,8 +1,12 @@
 Hi! I'm Ben Nordick, the creator of eMPire. I think the best way to understand eMPire is to exercise it yourself and see what it can do for you. Let's build an example Machine Project together!
 
+## Project creation
+
 Update Android Studio to version 3.6.3. Create a new project with an Empty Activity. Let's name the project Example MP and put it in the `com.example.mp` package. eMPire is designed for Java projects, so make sure Language is set to Java. The default SDK version should work, but CS 125 uses API level 24 as a minimum, so that's what I'll use here. Press Finish and Android Studio will create a new project for you with a nearly empty `MainActivity`. After sync completes, switch the view of the left file browser pane to Project so you can see all the files.
 
 Machine Projects are intended to be quickly auto-gradable, so we don't really have a use for "Android test" sources, which run tests on an Android device or emulator. Once we get to writing test suites that need an Android environment, we'll use [Robolectric](http://robolectric.org/) with JUnit 4. For this chapter, though, we'll stick to plain Java tests. Clean the project up a bit by deleting the `androidTest` folder under `src`.
+
+## Gradle setup
 
 Each Android project has two Gradle buildscripts: a `build.gradle` in the root of the project and another `build.gradle` inside the `app` module. The root buildscript usually only needs attention if you have other subprojects in addition to the Android app itself or if you're customizing the overall build process. We're not going to work with it here except to make sure that it depends on the version of the Android Gradle plugin that eMPire targets:
 
@@ -109,4 +113,144 @@ My changes from top to bottom:
 * We want the latest JUnit 4 revision, version 4.13.
 * The two new `testImplementation` dependencies are needed for writing Robolectric tests.
 * Since we're not running true Android tests, we don't need any `androidTestImplementation` dependencies.
-* The `eMPire` block configures eMPire. For the project to be able to sync we just need to tell eMPire where to find the student configuration file we created. We'll add a lot more to this block as we go.
+* The `eMPire` block configures eMPire. Specifically, it manipulates the [`EmpireExtension`](https://github.com/cs125-illinois/eMPire/blob/master/src/main/java/edu/illinois/cs/cs125/empire/GradleConfiguration.kt). For the project to be able to sync we just need to tell eMPire where to find the student configuration file we created. We'll add a lot more to this block as we go.
+
+## Logic classes
+
+It is tradition to test eMPire with boring math apps. Before we dive into applying it to Android activities, we're going to make some logic classes that stick to the Java standard library. It can be nice for students to have the plain-Java classes separated from the complicated Android-related ones, so we will organize the logic classes into a subpackage here, though you are not required to do so. Create a `logic` subpackage under `com.example.mp` in the `main` sources. Inside it, create a new Java class called `ComplexNumber`:
+
+```
+package com.example.mp.logic;
+
+public class ComplexNumber {
+    private int real;
+    private int imaginary;
+    public ComplexNumber(int setReal, int setImaginary) {
+        real = setReal;
+        imaginary = setImaginary;
+    }
+    public int getReal() {
+        return real;
+    }
+    public int getImaginary() {
+        return imaginary;
+    }
+    public ComplexNumber plus(ComplexNumber other) {
+        return new ComplexNumber(real + other.real, imaginary + other.imaginary);
+    }
+    public ComplexNumber times(ComplexNumber other) {
+        // Wrong!
+        return new ComplexNumber(real * other.real, imaginary * other.imaginary);
+    }
+}
+```
+
+The multiplication function `times` is, as the comment says, wrong. (You don't have to know how complex arithmetic works to follow along, but [here's some notes](http://www.sosmath.com/complex/number/arithmetic/arithmetic.html) for the curious.) Imagine this is a student submission we're grading. Let's write a test suite to check the class's correctness. Android Studio created an example JUnit test for us, so let's take advantage of that. *Refactor | Rename* `ExampleUnitTest` to `Checkpoint0Test` and write some tests:
+
+```
+package com.example.mp;
+
+import com.example.mp.logic.ComplexNumber;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class Checkpoint0Test {
+    @Test
+    public void constructor_remembersParameters() {
+        ComplexNumber n = new ComplexNumber(3, 5);
+        assertEquals(3, n.getReal());
+        assertEquals(5, n.getImaginary());
+    }
+    @Test
+    public void plus_isCorrect() {
+        ComplexNumber a = new ComplexNumber(2, 0);
+        ComplexNumber b = new ComplexNumber(4, -1);
+        ComplexNumber sum = a.plus(b);
+        assertEquals(6, sum.getReal());
+        assertEquals(-1, sum.getImaginary());
+    }
+    @Test
+    public void times_isCorrect() {
+        ComplexNumber a = new ComplexNumber(2, 3);
+        ComplexNumber b = new ComplexNumber(-1, 2);
+        ComplexNumber product = a.times(b);
+        assertEquals(-8, product.getReal());
+        assertEquals(1, product.getImaginary());
+    }
+}
+```
+
+Run it with the green arrow in the margin next to the class name and, sure enough, all tests except `times_isCorrect` pass. Suppose we've released a new checkpoint and the student is supposed to build on their `ComplexNumber` work. Create a `ComplexPolynomial` class in the subpackage in the main source set:
+
+```
+package com.example.mp.logic;
+
+public class ComplexPolynomial {
+    private ComplexNumber[] coefficients; // f(x) = c[0] + x*c[1] + x*x*c[2] + ...
+    public ComplexPolynomial(ComplexNumber... setCoefficients) {
+        coefficients = setCoefficients;
+    }
+    public ComplexNumber evaluate(ComplexNumber x) {
+        ComplexNumber result = new ComplexNumber(0, 0);
+        for (int power = 0; power < coefficients.length; power++) {
+            ComplexNumber term = coefficients[power];
+            for (int multiplications = 0; multiplications < power; multiplications++) {
+                term = term.times(x);
+            }
+            result = result.plus(term);
+        }
+        return result;
+    }
+    public ComplexPolynomial plus(ComplexPolynomial other) {
+        // Wrong! Can throw ArrayIndexOutOfBoundsException
+        ComplexNumber[] newCoefficients = new ComplexNumber[coefficients.length];
+        for (int c = 0; c < newCoefficients.length; c++) {
+            newCoefficients[c] = coefficients[c].plus(other.coefficients[c]);
+        }
+        return new ComplexPolynomial(newCoefficients);
+    }
+}
+```
+
+This `plus` implementation is wrong because it will run off the end of an array if the other polynomial has fewer terms than this one. Sadly for this student, `evaluate` is correct but will not produce the right results because of the dependency on `ComplexNumber#times`, which is incorrect. We will address this in a later chapter. For now, let's write some more tests. Create a `Checkpoint1Test` class in the test sources:
+
+```
+package com.example.mp;
+
+import com.example.mp.logic.ComplexNumber;
+import com.example.mp.logic.ComplexPolynomial;
+
+import org.junit.Test;
+
+import static org.junit.Assert.*;
+
+public class Checkpoint1Test {
+    @Test
+    public void evaluate_isCorrect() {
+        ComplexNumber constant = new ComplexNumber(5, 1);
+        ComplexNumber linear = new ComplexNumber(-1, 2);
+        ComplexPolynomial polynomial = new ComplexPolynomial(constant, linear);
+        ComplexNumber result = polynomial.evaluate(new ComplexNumber(2, 3));
+        assertEquals(-3, result.getReal());
+        assertEquals(2, result.getImaginary());
+    }
+    @Test
+    public void plus_isCorrect() {
+        ComplexNumber constant = new ComplexNumber(0, 1);
+        ComplexNumber linear = new ComplexNumber(2, 0);
+        ComplexPolynomial linearPolynomial = new ComplexPolynomial(constant, linear);
+        ComplexNumber extraConstant = new ComplexNumber(1, 0);
+        ComplexPolynomial constantPolynomial = new ComplexPolynomial(extraConstant);
+        ComplexPolynomial addedPolynomial = linearPolynomial.plus(constantPolynomial);
+        ComplexNumber result = addedPolynomial.evaluate(new ComplexNumber(1, 0));
+        assertEquals(3, result.getReal());
+        assertEquals(1, result.getImaginary());
+    }
+}
+```
+
+Run it and see that both tests fail, `evaluate_isCorrect` with an assertion error and `plus_isCorrect` with an out-of-bounds crash.
+
+In the next chapter we'll use eMPire to compile these test classes separately.
