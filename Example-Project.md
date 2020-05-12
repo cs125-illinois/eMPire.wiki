@@ -20,7 +20,7 @@ Before we get too deep into things, some terminology clarification: Gradle is th
 
 Now let's turn our attention to the app buildscript, which is where we'll configure eMPire. Android Studio generates buildscripts written in Groovy. eMPire can work with that, but if you're doing complicated things with Gradle, Kotlin buildscripts are a much better choice. I'm going to rename the app buildscript file to `build.gradle.kts` (note the KTS indicating "Kotlin script") and perform a mostly mechanical translation of Groovy to Kotlin, resulting in [this intermediate](https://gist.github.com/Fleex255/9943370b6d26d9d77f5ef73000cb370b). After changing a Gradle-related file you will be prompted to sync the project and should do so. From here on out you will occasionally get warnings about "Gradle KTS Build Files" not being fully supported, but this is harmless. To help Gradle find the eMPire plugin when we apply it in a few moments, we will need to adjust the settings script. Rename `settings.gradle` in the project root to `settings.gradle.kts` and replace its contents with:
 
-```
+```kotlin
 include(":app")
 
 pluginManagement {
@@ -46,7 +46,7 @@ This tells eMPire not to swap out anything for provided components. We will work
 
 Back in the app's `build.gradle.kts`, we're going to make several changes, ending up with:
 
-```
+```kotlin
 buildscript {
     repositories {
         mavenCentral()
@@ -119,7 +119,7 @@ My changes from top to bottom:
 
 It is tradition to test eMPire with boring math apps. Before we dive into applying it to Android activities, we're going to make some logic classes that stick to the Java standard library. It can be nice for students to have the plain-Java classes separated from the complicated Android-related ones, so we will organize the logic classes into a subpackage here, though you are not required to do so. Create a `logic` subpackage under `com.example.mp` in the `main` sources. Inside it, create a new Java class called `ComplexNumber`:
 
-```
+```java
 package com.example.mp.logic;
 
 public class ComplexNumber {
@@ -147,7 +147,7 @@ public class ComplexNumber {
 
 The multiplication function `times` is, as the comment says, wrong. (You don't have to know how complex arithmetic works to follow along, but [here's some notes](http://www.sosmath.com/complex/number/arithmetic/arithmetic.html) for the curious.) Imagine this is a student submission we're grading. Let's write a test suite to check the class's correctness. Android Studio created an example JUnit test for us, so let's take advantage of that. *Refactor | Rename* `ExampleUnitTest` to `Checkpoint0Test` and write some tests:
 
-```
+```java
 package com.example.mp;
 
 import com.example.mp.logic.ComplexNumber;
@@ -184,7 +184,7 @@ public class Checkpoint0Test {
 
 Run it with the green arrow in the margin next to the class name and, sure enough, all tests except `times_isCorrect` pass. Suppose we've released a new checkpoint and the student is supposed to build on their `ComplexNumber` work. Create a `ComplexPolynomial` class in the subpackage in the main source set:
 
-```
+```java
 package com.example.mp.logic;
 
 public class ComplexPolynomial {
@@ -216,7 +216,7 @@ public class ComplexPolynomial {
 
 This `plus` implementation is wrong because it will run off the end of an array if the other polynomial has fewer terms than this one. Sadly for this student, `evaluate` is correct but will not produce the right results because of the dependency on `ComplexNumber#times`, which is incorrect. We will address this in a later chapter. For now, let's write some more tests. Create a `Checkpoint1Test` class in the test sources:
 
-```
+```java
 package com.example.mp;
 
 import com.example.mp.logic.ComplexNumber;
