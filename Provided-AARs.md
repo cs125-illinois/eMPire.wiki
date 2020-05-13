@@ -1,0 +1,1 @@
+Previously we created some plain Java classes, wrote some tests for them, and created JARs to provide them for later checkpoints.
