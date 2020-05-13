@@ -87,7 +87,7 @@ checkpoints {
 
 Let's try it! In `grade.yaml`, set `checkpoint` to 1 and `useProvided` to true, then do a Gradle sync. Though it wouldn't make sense to award credit for a checkpoint whose functionality is provided, the test makes a clear demonstration, so let's run `Checkpoint0Test`. All tests pass! You can try adding print statements or even introducing compilation errors in `ComplexNumber` to show that the student version is not used at all.
 
-For a more practical demonstration, run `Checkpoint1Test`. `evaluate_isCorrect` passes in the presence of a working `ComplexNumber`! The student can get credit for their good Checkpoint 1 work even though they didn't quite finish Checkpoint 0. Since `ComplexPolynomial`'s `plus` function is actually broken, the `plus_isCorrect` test here still crashes.
+For a more practical demonstration, run `Checkpoint1Test`. `evaluate_isCorrect` passes in the presence of a working `ComplexNumber`! The student can get credit for their good Checkpoint 1 work even though they didn't quite finish Checkpoint 0. Since `algebraicPlus` is actually broken, the `algebraicPlus_isCorrect` test here still crashes.
 
 To confirm that eMPire only manipulates dependencies if the student asks for provided components, try switching `useProvided` back to false, syncing again, and running the tests. The two that only succeeded because of the provided `ComplexNumber` go back to failing.
 
@@ -117,7 +117,7 @@ public class ComplexPolynomial {
         }
         return result;
     }
-    public ComplexPolynomial plus(ComplexPolynomial other) {
+    public ComplexPolynomial algebraicPlus(ComplexPolynomial other) {
         ComplexNumber[] newCoefficients = new ComplexNumber[Math.max(coefficients.length, other.coefficients.length)];
         Arrays.fill(newCoefficients, new ComplexNumber(0, 0));
         for (int c = 0; c < newCoefficients.length; c++) {
@@ -162,7 +162,7 @@ register("demo") {
 
 To try it out, edit `grade.yaml` to specify the new `demo` checkpoint and enable `useProvided`. After a Gradle sync, all tests will pass!
 
-Just for fun, let's also demonstrate the ability to mix and match classes. Temporarily change the `demo` checkpoint registration to use only the `polynomial` segment. The multiplication test in `Checkpoint0Test` will fail again, as will `evaluate_isCorrect` in `Checkpoint1Test`, but `plus_isCorrect` in `Checkpoint1Test` will pass thanks to the correct `ComplexPolynomial`! (I intentionally made that last test weak enough to pass with only real-real multiplication working since its goal is to test polynomial addition rather than complex-complex multiplication.)
+Just for fun, let's also demonstrate the ability to mix and match classes. Temporarily change the `demo` checkpoint registration to use only the `polynomial` segment. The multiplication test in `Checkpoint0Test` will fail again, as will `evaluate_isCorrect` in `Checkpoint1Test`, but `algebraicPlus_isCorrect` will pass thanks to the correct `ComplexPolynomial`! (I intentionally made that last test weak enough to pass with only real-real multiplication working since its goal is to test polynomial addition rather than complex-complex multiplication.)
 
 To review, the eMPire Gradle configuration we have as of the end of this chapter is:
 
