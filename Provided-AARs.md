@@ -290,10 +290,12 @@ There are a few other things we need to clean up. Since this is a library rather
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.example.mp.provided.accumulator">
     <application>
-        <activity android:name="com.example.mp.MainActivity"></activity>
+        <activity android:name="com.example.mp.MainActivity" />
     </application>
 </manifest>
 ```
+
+Even though `MainActivity` is going to be the startup activity in the app, we don't need to declare an intent filter here. Because the app manifest, which has higher priority in the [merging process](https://developer.android.com/studio/build/manifest-merge), declares an activity with the same class name, it will win and keep its intent filter. That process is independent of Java compilation, so the original activity declaration can unwittingly refer to our provided version of `MainActivity`.
 
 Delete all non-layout resources, including the miscellaneous files inside the `values` resources folder, though keep the `values` folder itself around. Inside it, create a new values resource file called `public.xml`. This allows us to specify which resources are private to the library (i.e. hidden from autocomplete when working on the app) and which are shared with the app. View IDs expected by test suites should be public, but if you have additional views not expected from student code, you can prefix their IDs to avoid collision and keep them private. For each shared/public ID, add a `<public>` tag:
 
@@ -308,3 +310,16 @@ Delete all non-layout resources, including the miscellaneous files inside the `v
     <public name="accumulator" type="id" />
 </resources>
 ```
+
+Now we can compile the Android library. Open the Gradle pane on the right, expand the project, then "app", then Tasks to get to Android-specific tasks. In the "other" category, run `assembleDebug`. (If you want to obfuscate but don't have a custom obfuscator, you can use `assembleRelease` instead to run ProGuard.) This will generate a file called `app-debug.aar` in `app/build/outputs/aar`. Copy that file into the Machine Project's `provided` folder, renaming it to `accumulator.aar` along the way. Let's create an eMPire segment for this component:
+
+```kotlin
+register("accumulator") {
+    addAars("accumulator")
+    removeClasses("MainActivity")
+}
+```
+
+Notice that we use `addAars` to add Android libraries. That directive should still be paired with a `removeClasses` to exclude the student version from compilation. Since the activity class is outside our logic subpackage, we just pass the class name. Make this new segment used by adding it to the `segments` directives in checkpoints `1` and `demo`. Try setting the student configuration YAML to Checkpoint 1 with provided components enabled. Run `Checkpoint0Test` and see that all tests pass! You can also try the app in the emulator and see the incredibly green button from our provided layout.
+
+With `useProvided` still enabled, try looking through `R.` autocomplete in the student version of `MainActivity`. Even though the AAR is currently present as a dependency, its private `aa_activity_main` layout doesn't appear in the `R.layout.` suggestions. Its public IDs, on the other hand, do show up in the `R.id.` suggestions even if you remove them from the student `activity_main.xml`.
