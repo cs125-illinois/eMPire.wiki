@@ -70,9 +70,9 @@ segments {
 }
 ```
 
-The strings passed to `addJars` are JAR filenames without the `.jar` extension. Those passed to `removeClasses` are file/class names relative to the `excludedSrcPath`. The specified classes and their inner classes will be excluded from compilation.
+The strings passed to `addJars` are JAR filenames without the `.jar` extension. Those passed to `removeClasses` are file/class names relative to the `excludedSrcPath`. The specified classes and their inner classes will be excluded from compilation. If a segment only provides one library, it's common to name it the same as that library, but this is not required.
 
-To actually make this segment used, we need a `segments` call inside Checkpoint 1's `register` block. For ease of experimentation I'm going to remove opportunistic compilation limitation. (In general I recommend against enabling opportunistic compilation in the version of the buildscript given to students because the IDEA test runner is not on board with test classes mysteriously going missing.) So the `checkpoints` block now looks like:
+To actually make this segment used, we need a `segments` call inside Checkpoint 1's `register` block. That specifies the name of enabled segments, as passed to `register` inside the `segments` block. For ease of experimentation I'm going to remove opportunistic compilation limitation. (In general I recommend against enabling opportunistic compilation in the version of the buildscript given to students because the IDEA test runner is not on board with test classes mysteriously going missing.) So the `checkpoints` block now looks like:
 
 ```kotlin
 checkpoints {
@@ -152,7 +152,7 @@ register("polynomial") {
 }
 ```
 
-And create a new checkpoint:
+And create a new checkpoint that uses both segments:
 
 ```kotlin
 register("demo") {
