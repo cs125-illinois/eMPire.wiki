@@ -6,7 +6,11 @@ Table of contents:
 . https://github.com/cs125-illinois/eMPire/wiki/Provided-JARs[Provided JARs]
 . https://github.com/cs125-illinois/eMPire/wiki/Provided-AARs[Provided AARs]
 . https://github.com/cs125-illinois/eMPire/wiki/Manifest-Editors[Manifest Editors]
-. ...to be continued...
+. Chimeric Classes
 
 [upperalpha]
+. Type Definition Libraries
 . https://github.com/cs125-illinois/eMPire/wiki/Runtime-ID-Lookup[Runtime ID Lookup]
+. Extra Chimerization Tricks
+. Injectors
+. Alternative Configuration Mechanisms
