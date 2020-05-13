@@ -145,7 +145,7 @@ public class ComplexNumber {
 }
 ```
 
-The multiplication function `times` is, as the comment says, wrong. (You don't have to know how complex arithmetic works to follow along, but [here's some notes](http://www.sosmath.com/complex/number/arithmetic/arithmetic.html) for the curious.) Imagine this is a student submission we're grading. Let's write a test suite to check the class's correctness. Android Studio created an example JUnit test for us, so let's take advantage of that. *Refactor | Rename* `ExampleUnitTest` to `Checkpoint0Test` and write some tests:
+The multiplication function `times` is, as the comment says, wrong. (You don't have to know how complex arithmetic works to follow along, but [here's some notes](http://www.sosmath.com/complex/number/arithmetic/arithmetic.html) for the curious.) Imagine this is a student submission we're grading. Let's write a test suite to check the class's correctness. Android Studio created an example JUnit test for us in the test sources, so let's take advantage of that. *Refactor | Rename* `ExampleUnitTest` to `Checkpoint0Test` and write some tests:
 
 ```java
 package com.example.mp;
