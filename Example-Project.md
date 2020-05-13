@@ -2,7 +2,7 @@ Hi! I'm Ben Nordick, the creator of eMPire. I think the best way to understand e
 
 ## Project creation
 
-Update Android Studio to version 3.6.3. Create a new project with an Empty Activity. Let's name the project Example MP and put it in the `com.example.mp` package. eMPire is designed for Java projects, so make sure Language is set to Java. The default SDK version should work, but CS 125 uses API level 24 as a minimum, so that's what I'll use here. Press Finish and Android Studio will create a new project for you with a nearly empty `MainActivity`. After sync completes, switch the view of the left file browser pane to Project so you can see all the files.
+Update Android Studio to version 3.6.3. Create a new project with an Empty Activity. Let's name the project "Example MP" and put it in the `com.example.mp` package. eMPire is designed for Java projects, so make sure Language is set to Java. The default SDK version should work, but CS 125 uses API level 24 as a minimum, so that's what I'll use here. Press Finish and Android Studio will create a new project for you with a nearly empty `MainActivity`. After sync completes, switch the view of the left file browser pane to Project so you can see all the files.
 
 Machine Projects are intended to be quickly auto-gradable, so we don't really have a use for "Android test" sources, which run tests on an Android device or emulator. Once we get to writing test suites that need an Android environment, we'll use [Robolectric](http://robolectric.org/) with JUnit 4. For this chapter, though, we'll stick to plain Java tests. Clean the project up a bit by deleting the `androidTest` folder under `src`.
 
@@ -109,7 +109,7 @@ My changes from top to bottom:
 * We don't need a `testInstrumentationRunner` since we're not running true Android tests.
 * Setting the `testOptions` to make Android resources available is necessary for Robolectric tests to simulate the app's Android environment correctly.
 * The `compileOptions` block allows targeting Java 8, which added lambdas.
-* With Gradle, it shouldn't be necessary to include any JARs in the project as dependencies. We therefore don't want the `fileTree` dependency to look for JARs in that `libs` folder.
+* All app dependencies should be fetched from an artifact repository by Gradle. We therefore don't want the `fileTree` dependency that looks for JARs stored locally in that `libs` folder.
 * We want the latest JUnit 4 revision, version 4.13.
 * The two new `testImplementation` dependencies are needed for writing Robolectric tests.
 * Since we're not running true Android tests, we don't need any `androidTestImplementation` dependencies.
