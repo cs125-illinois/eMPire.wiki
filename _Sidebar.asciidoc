@@ -1,10 +1,11 @@
 Table of contents:
 
 [start=0]
-0. https://github.com/cs125-illinois/eMPire/wiki/Example-Project[Example Project]
-1. https://github.com/cs125-illinois/eMPire/wiki/Opportunistic-Compilation[Opportunistic Compilation]
-2. https://github.com/cs125-illinois/eMPire/wiki/Provided-JARs[Provided JARs]
-3. ...to be continued...
+. https://github.com/cs125-illinois/eMPire/wiki/Example-Project[Example Project]
+. https://github.com/cs125-illinois/eMPire/wiki/Opportunistic-Compilation[Opportunistic Compilation]
+. https://github.com/cs125-illinois/eMPire/wiki/Provided-JARs[Provided JARs]
+. https://github.com/cs125-illinois/eMPire/wiki/Provided-AARs[Provided AARs]
+. ...to be continued...
 
 [upperalpha]
-A. Runtime ID Lookup
+. https://github.com/cs125-illinois/eMPire/wiki/Runtime-ID-Lookup[Runtime ID Lookup]
