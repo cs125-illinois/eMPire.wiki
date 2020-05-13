@@ -1,6 +1,6 @@
 In the first chapter, we set up our Android Studio project with two checkpoints' test suites and example student work. The student's `ComplexNumber` implementation is partially incorrect, breaking `ComplexPolynomial`'s `evaluate` function. Ideally students would be able to recover from failure to complete one checkpoint on time. eMPire allows us to provide compiled components so later checkpoints can be worked on before earlier ones are fully working.
 
-## `ComplexNumber` project
+## `ComplexNumber` provided component
 
 We're going to need a new project for each provided component. While I like to keep all of these in different subdirectories of one big "components" Git repository, they should be separate Gradle projects because Android and plain-Java subprojects are not supported in the same overall project, according to Android Studio. Open any recent version of IntelliJ&mdash;Android Studio might work as well, but it's nice to be able to clearly identify which window is which project&mdash;and create a new project. (However, note that you will probably need to install a JDK yourself if using IntelliJ.) Go to the Gradle section and check Java. Let's name this first project `arithmetic`. The artifact coordinates don't matter since we're not publishing to any artifact repository. After the project is created and synced with Gradle, sources folders will appear in the Project pane.
 
@@ -12,6 +12,8 @@ tasks.compileJava {
     targetCompatibility = "8"
 }
 ```
+
+A Gradle elephant icon will materialize near the upper right. Press that to reimport the Gradle project. If no such icon appears, open the Gradle pane on the right and press the circular arrows icon.
 
 In this project, we're going to provide a correct and complete version of `ComplexNumber` that can replace an incomplete/incorrect/missing student version. Provided classes must have exactly the same qualified names and accessible members as the student classes they replace. Create our `com.example.mp.logic` package inside the `java` folder in the main source set. Like we did in the Android Studio project, create a `ComplexNumber` Java class therein, except with a correct implementation this time:
 
@@ -88,3 +90,13 @@ Let's try it! In `grade.yaml`, set `checkpoint` to 1 and `useProvided` to true, 
 For a more practical demonstration, run `Checkpoint1Test`. `evaluate_isCorrect` passes in the presence of a working `ComplexNumber`! The student can get credit for their good Checkpoint 1 work even though they didn't quite finish Checkpoint 0. Since `ComplexPolynomial`'s `plus` function is actually broken, the `plus_isCorrect` test here still crashes.
 
 To confirm that eMPire only manipulates dependencies if the student asks for provided components, try switching `useProvided` back to false, syncing again, and running the tests. The two that only succeeded because of the provided `ComplexNumber` go back to failing.
+
+## `ComplexPolynomial` provided component
+
+Now let's create a component to provide `ComplexPolynomial`. Nothing depends on this yet, but we'll get to that in a later chapter, plus it's nice to have a "demo" checkpoint that provides all functionality so students can see how the app should work. Repeat the IntelliJ project creation drill, naming this project `polynomial`. Again create the `com.example.mp.logic` package in the main Java source set, then a `ComplexPolynomial` Java class with the correct code:
+
+```java
+TODO!
+```
+
+You will immediately notice the sea of red errors: there is no `ComplexNumber` class in this project. It would work in this case to copy-paste `ComplexNumber` in as well as long as it was also ignored in student code with `removeClasses`, but I would like to show a more general technique that works for classes you can't fully replicate or want to mix-and-match independently. The class file that results from compiling a Java class contains the fully-qualified names of other classes and their members that it uses. The compiler made sure that those other classes were known at compile time. The class file does not, however, include any information about the implementation of those other classes. At runtime, the Java process (Java Virtual Machine, JVM) has to resolve other classes again. It doesn't know what class files were available at compile time; all it cares about is that a class with the requested name and members is available at runtime. That is, the dependencies that a class was compiled against don't have to be bundled with it&mdash;they will be found again at runtime. From this arises the notion of a *compile-only dependency*. We'll set up our `polynomial` project with a compile-only dependency on our `arithmetic` JAR so it will work with whatever `ComplexNumber` implementation is present at runtime.
