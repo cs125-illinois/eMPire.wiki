@@ -10,12 +10,14 @@ This problem is why eMPire offers *opportunistic compilation*. We can set it to 
 
 The `opportunisticCompile` block inside `eMPire` enables opportunistic compilation:
 
-    opportunisticCompile {
-        classes("Checkpoint0Test", "Checkpoint1Test")
-        dependentTasks("testDebugUnitTest", "testReleaseUnitTest", "compileDebugUnitTestSources", "compileReleaseUnitTestSources")
-        javaRoot = project.file("src/test/java")
-        javacTasks("compileDebugUnitTestJavaWithJavac", "compileReleaseUnitTestJavaWithJavac")
-    }
+```kotlin
+opportunisticCompile {
+    classes("Checkpoint0Test", "Checkpoint1Test")
+    dependentTasks("testDebugUnitTest", "testReleaseUnitTest", "compileDebugUnitTestSources", "compileReleaseUnitTestSources")
+    javaRoot = project.file("src/test/java")
+    javacTasks("compileDebugUnitTestJavaWithJavac", "compileReleaseUnitTestJavaWithJavac")
+}
+```
 
 `classes` adds files to be opportunistically compiled. You can add more if you have more checkpoints. The other options there will likely be the same in all projects. Details for the curious:
 
