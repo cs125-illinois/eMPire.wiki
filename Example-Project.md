@@ -203,7 +203,7 @@ public class ComplexPolynomial {
         }
         return result;
     }
-    public ComplexPolynomial plus(ComplexPolynomial other) {
+    public ComplexPolynomial algebraicPlus(ComplexPolynomial other) {
         // Wrong! Can throw ArrayIndexOutOfBoundsException
         ComplexNumber[] newCoefficients = new ComplexNumber[coefficients.length];
         for (int c = 0; c < newCoefficients.length; c++) {
@@ -214,7 +214,7 @@ public class ComplexPolynomial {
 }
 ```
 
-This `plus` implementation is wrong because it will run off the end of an array if the other polynomial has fewer terms than this one. Sadly for this student, `evaluate` is correct but will not produce the right results because of the dependency on `ComplexNumber#times`, which is incorrect. We will address this in a later chapter. For now, let's write some more tests. Create a `Checkpoint1Test` class in the test sources:
+This polynomial addition implementation is wrong because it will run off the end of an array if the other polynomial has fewer terms than this one. Sadly for this student, `evaluate` is correct but will not produce the right results because of the dependency on `ComplexNumber#times`, which is incorrect. We will address this in a later chapter. For now, let's write some more tests. Create a `Checkpoint1Test` class in the test sources:
 
 ```java
 package com.example.mp;
@@ -237,13 +237,13 @@ public class Checkpoint1Test {
         assertEquals(2, result.getImaginary());
     }
     @Test
-    public void plus_isCorrect() {
+    public void algebraicPlus_isCorrect() {
         ComplexNumber constant = new ComplexNumber(0, 1);
         ComplexNumber linear = new ComplexNumber(2, 0);
         ComplexPolynomial linearPolynomial = new ComplexPolynomial(constant, linear);
         ComplexNumber extraConstant = new ComplexNumber(1, 0);
         ComplexPolynomial constantPolynomial = new ComplexPolynomial(extraConstant);
-        ComplexPolynomial addedPolynomial = linearPolynomial.plus(constantPolynomial);
+        ComplexPolynomial addedPolynomial = linearPolynomial.algebraicPlus(constantPolynomial);
         ComplexNumber result = addedPolynomial.evaluate(new ComplexNumber(1, 0));
         assertEquals(3, result.getReal());
         assertEquals(1, result.getImaginary());
@@ -251,6 +251,6 @@ public class Checkpoint1Test {
 }
 ```
 
-Run it and see that both tests fail, `evaluate_isCorrect` with an assertion error and `plus_isCorrect` with an out-of-bounds crash.
+Run it and see that both tests fail, `evaluate_isCorrect` with an assertion error and `algebraicPlus_isCorrect` with an out-of-bounds crash.
 
 In the next chapter we'll use eMPire to compile these test classes separately.
