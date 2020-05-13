@@ -6,6 +6,7 @@ Table of contents:
 2. https://github.com/cs125-illinois/eMPire/wiki/Provided-JARs[Provided JARs]
 3. ...to be continued...
 
+&nbsp;
 Appendices:
 
 [upperalpha]
