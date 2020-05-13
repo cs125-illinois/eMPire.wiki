@@ -5,6 +5,7 @@ Table of contents:
 . https://github.com/cs125-illinois/eMPire/wiki/Opportunistic-Compilation[Opportunistic Compilation]
 . https://github.com/cs125-illinois/eMPire/wiki/Provided-JARs[Provided JARs]
 . https://github.com/cs125-illinois/eMPire/wiki/Provided-AARs[Provided AARs]
+. https://github.com/cs125-illinois/eMPire/wiki/Manifest-Editors[Manifest Editors]
 . ...to be continued...
 
 [upperalpha]
