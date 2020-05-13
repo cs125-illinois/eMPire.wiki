@@ -30,7 +30,7 @@ final class IdLookup {
 }
 ```
 
-These functions return integers that can be used in place of `R.id` constants. `request` gets an ID value or zero if that ID doesn't exist; `require` does the same but throws with a helpful error message if the ID doesn't exist.
+You will need to change the third parameter in the `getIdentifier` call to your app's package. These functions return integers that can be used in place of `R.id` constants. `request` gets an ID value or zero if that ID doesn't exist; `require` does the same but throws with a helpful error message if the ID doesn't exist.
 
 For example, our first UI test from Chapter 3 could be written as:
 
