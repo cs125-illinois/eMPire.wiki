@@ -53,6 +53,10 @@ Switch back to Android Studio. eMPire looks for provided components in a folder 
 
 Note that before distributing a real Machine Project, you would want to obfuscate the provided components. It is very easy to decompile Java archives to get readable, albeit not original, source code. Android Studio even helps the user do that in some circumstances.
 
+For the appropriate parts of the project to be reexamined after the student changes the YAML file, eMPire needs to know what compilation tasks are responsible for compiling student code. The `studentCompileTasks` directive goes directly inside the `eMPire` block and will usually be:
+
+    studentCompileTasks("compileDebugJavaWithJavac", "compileReleaseJavaWithJavac")
+
 We want to provide this Checkpoint 0 component when the student is working on Checkpoint 1. Every eMPire checkpoint can be associated with any number of *segments*. A segment is a collection of *directives* that manipulate the build process, usually to provide a specific feature, which may or may not comprise the entire functionality of one checkpoint. Segments are registered inside a `segments` block inside the `eMPire` block. Inside a segment `register` block, you can use the `addJars` directive to add one or more JAR files as provided components, making their classes available to the project. This is analogous to adding a Gradle dependency normally&mdash;it's just done by eMPire dynamically based on the current student configuration rather than directly in the buildscript. But unlike normal dependencies, the student will probably have code for a class of the same name. To make sure the right version is used at runtime, we want to exclude the student's version from compilation. This is what the `removeClasses` directive is for. Every segment that adds provided libraries should also have a `removeClasses` directive to exclude the student's version of the classes provided in those components. So our `segments` block so far looks like:
 
 ```kotlin
@@ -82,3 +86,5 @@ checkpoints {
 Let's try it! In `grade.yaml`, set `checkpoint` to 1 and `useProvided` to true, then do a Gradle sync. Though it wouldn't make sense to award credit for a checkpoint whose functionality is provided, the test makes a clear demonstration, so let's run `Checkpoint0Test`. All tests pass! You can try adding print statements or even introducing compilation errors in `ComplexNumber` to show that the student version is not used at all.
 
 For a more practical demonstration, run `Checkpoint1Test`. `evaluate_isCorrect` passes in the presence of a working `ComplexNumber`! The student can get credit for their good Checkpoint 1 work even though they didn't quite finish Checkpoint 0. Since `ComplexPolynomial`'s `plus` function is actually broken, the `plus_isCorrect` test here still crashes.
+
+To confirm that eMPire only manipulates dependencies if the student asks for provided components, try switching `useProvided` back to false, syncing again, and running the tests. The two that only succeeded because of the provided `ComplexNumber` go back to failing.
