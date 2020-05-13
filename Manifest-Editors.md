@@ -107,6 +107,8 @@ As you can see, it is fine to declare fields or helper functions. You can even w
 
 Let's look carefully at something interesting. The switch statement is looking for fully-qualified (prefixed with the package) activity class names in `android:name` attributes, but if you look in the app's `AndroidManifest.xml`, those attributes' values are short names relative to the app package. Android Gradle expands them when processing the manifest and it is that processed manifest that eMPire gives you.
 
+## Registering manifest editors
+
 Now that we have our manifest editing code, compile the project as usual with the `jar` task. Copy the result into the app's `provided` folder, renaming it `manifest-welcome.jar`. We'll register a segment for it with a `manifestEditor` directive:
 
 ```kotlin
@@ -116,8 +118,10 @@ register("welcome") {
 }
 ```
 
-The parameters to `manifestEditor` are the filename (with extension) of your manifest editor, the name of the class holding the editor method, then the name of the static editor method itself. 
+The parameters to `manifestEditor` are the filename (with extension) of your manifest editor, the name of the class holding the editor method, then the name of the static editor method itself. If you have multiple manifest editors active for one checkpoint, the order in which they run is not specified. They must be independent.
 
 Add this `welcome` segment to the `1` and `demo` checkpoints, update the student YAML file to use provided components from one of those checkpoints, and sync. Run the "app" run configuration to install the updated app on the emulator. Android Studio is confused by this build-time rewriting of the manifest, so it won't launch the app on the emulator for you, but if you start the app from inside the virtual phone, you'll see the welcome screen!
 
-The Gradle process may hold the JAR file open for a while even after the build finishes. If the file being in use prevents you from replacing it with a new version, you'll need to stop the Gradle daemon, either by restarting Android Studio or passing `--stop` to the `gradlew` script in the Terminal tab.
+The Gradle process may hold manifest editor JAR files open for a while even after the build finishes. If the file being in use prevents you from replacing it with a new version, you'll need to stop the Gradle daemon, either by restarting Android Studio or passing `--stop` to the `gradlew` script in the Terminal tab.
+
+In the next chapter, we'll do even trickier things with Android activity classes.
