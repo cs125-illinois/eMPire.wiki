@@ -164,4 +164,41 @@ To try it out, edit `grade.yaml` to specify the new `demo` checkpoint and enable
 
 Just for fun, let's also demonstrate the ability to mix and match classes. Temporarily change the `demo` checkpoint registration to use only the `polynomial` segment. The multiplication test in `Checkpoint0Test` will fail again, as will `evaluate_isCorrect` in `Checkpoint1Test`, but `plus_isCorrect` in `Checkpoint1Test` will pass thanks to the correct `ComplexPolynomial`! (I intentionally made that last test weak enough to pass with only real-real multiplication working since its goal is to test polynomial addition rather than complex-complex multiplication.)
 
+To review, the eMPire Gradle configuration we have as of the end of this chapter is:
+
+```kotlin
+eMPire {
+    studentConfig = rootProject.file("grade.yaml")
+    excludedSrcPath = "com/example/mp"
+    studentCompileTasks("compileDebugJavaWithJavac", "compileReleaseJavaWithJavac")
+    opportunisticCompile {
+        classes("Checkpoint0Test", "Checkpoint1Test")
+        dependentTasks("testDebugUnitTest", "testReleaseUnitTest", "compileDebugUnitTestSources", "compileReleaseUnitTestSources")
+        javaRoot = project.file("src/test/java")
+        javacTasks("compileDebugUnitTestJavaWithJavac", "compileReleaseUnitTestJavaWithJavac")
+    }
+    segments {
+        register("arithmetic") {
+            addJars("arithmetic")
+            removeClasses("logic/ComplexNumber")
+        }
+        register("polynomial") {
+            addJars("polynomial")
+            removeClasses("logic/ComplexPolynomial")
+        }
+    }
+    checkpoints {
+        register("0") {
+            segments()
+        }
+        register("1") {
+            segments("arithmetic")
+        }
+        register("demo") {
+            segments("arithmetic", "polynomial")
+        }
+    }
+}
+```
+
 In the next chapter, we'll get into Android components and how to provide them.
