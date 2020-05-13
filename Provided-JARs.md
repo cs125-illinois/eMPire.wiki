@@ -47,11 +47,11 @@ public class ComplexNumber {
 
 I've changed the names of the private instance variables to demonstrate that only the members of the class visible to other code have to keep their signatures the same. Since provided components are written in isolation, the IDE will complain about everything being unused; the `@SuppressWarnings("unused")` silences that.
 
-Now that we've written a provided component, we need to compile it into a JAR. Open the Gradle pane on the right, expand the project, then expand the Tasks folder. You will see several categories of tasks applicable to plain Java projects. Under `build`, double-click `jar` to run the Gradle task that builds a JAR. A `build` folder will appear in the Project pane. Inside it, expand `libs`, in which you'll find `arithmetic.jar`. Copy that file to your clipboard&mdash;it's the provided component.
+Now that we've written a provided component, we need to compile it into a JAR. Open the Gradle pane on the right, expand the project, then expand the Tasks folder. You will see several categories of tasks applicable to plain Java projects. Under `build`, double-click `jar` to run the Gradle task that builds a JAR. A `build` folder will appear in the Project pane. Inside it, expand `libs`, in which you'll find a JAR file whose name starts with `arithmetic`. Copy that file to your clipboard&mdash;it's the provided component.
 
 ## Registering provided components
 
-Switch back to Android Studio. eMPire looks for provided components in a folder called `provided` inside the app module, so create that. Paste the JAR file inside it.
+Switch back to Android Studio. eMPire looks for provided components in a folder called `provided` inside the app module, so create that. Paste the JAR file inside it, renamed to just `arithmetic.jar` for simplicity.
 
 Note that before distributing a real Machine Project, you would want to obfuscate the provided components. It is very easy to decompile Java archives to get readable, albeit not original, source code. Android Studio even helps the user do that in some circumstances.
 
@@ -96,7 +96,72 @@ To confirm that eMPire only manipulates dependencies if the student asks for pro
 Now let's create a component to provide `ComplexPolynomial`. Nothing depends on this yet, but we'll get to that in a later chapter, plus it's nice to have a "demo" checkpoint that provides all functionality so students can see how the app should work. Repeat the IntelliJ project creation drill, naming this project `polynomial`. Again create the `com.example.mp.logic` package in the main Java source set, then a `ComplexPolynomial` Java class with the correct code:
 
 ```java
-TODO!
+package com.example.mp.logic;
+
+import java.util.Arrays;
+
+@SuppressWarnings("unused")
+public class ComplexPolynomial {
+    private final ComplexNumber[] coefficients;
+    public ComplexPolynomial(ComplexNumber... setCoefficients) {
+        coefficients = setCoefficients;
+    }
+    public ComplexNumber evaluate(ComplexNumber x) {
+        ComplexNumber result = new ComplexNumber(0, 0);
+        for (int power = 0; power < coefficients.length; power++) {
+            ComplexNumber term = coefficients[power];
+            for (int multiplications = 0; multiplications < power; multiplications++) {
+                term = term.times(x);
+            }
+            result = result.plus(term);
+        }
+        return result;
+    }
+    public ComplexPolynomial plus(ComplexPolynomial other) {
+        ComplexNumber[] newCoefficients = new ComplexNumber[Math.max(coefficients.length, other.coefficients.length)];
+        Arrays.fill(newCoefficients, new ComplexNumber(0, 0));
+        for (int c = 0; c < newCoefficients.length; c++) {
+            if (c < coefficients.length) {
+                newCoefficients[c] = coefficients[c];
+            }
+            if (c < other.coefficients.length) {
+                newCoefficients[c] = newCoefficients[c].plus(other.coefficients[c]);
+            }
+        }
+        return new ComplexPolynomial(newCoefficients);
+    }
+}
 ```
 
 You will immediately notice the sea of red errors: there is no `ComplexNumber` class in this project. It would work in this case to copy-paste `ComplexNumber` in as well as long as it was also ignored in student code with `removeClasses`, but I would like to show a more general technique that works for classes you can't fully replicate or want to mix-and-match independently. The class file that results from compiling a Java class contains the fully-qualified names of other classes and their members that it uses. The compiler made sure that those other classes were known at compile time. The class file does not, however, include any information about the implementation of those other classes. At runtime, the Java process (Java Virtual Machine, JVM) has to resolve other classes again. It doesn't know what class files were available at compile time; all it cares about is that a class with the requested name and members is available at runtime. That is, the dependencies that a class was compiled against don't have to be bundled with it&mdash;they will be found again at runtime. From this arises the notion of a *compile-only dependency*. We'll set up our `polynomial` project with a compile-only dependency on our `arithmetic` JAR so it will work with whatever `ComplexNumber` implementation is present at runtime.
+
+Since that class isn't in any published artifact, we will need to use a local JAR dependency. Create a `libs` folder in the root of this project and copy `arithmetic.jar` from the other component project into it. Whether to check these dependency JARs into version control is up to you. Personally I add a `.gitignore` file in `libs` with a comment specifying the names of the dependencies. To actually add the JAR as a dependency, go to the new project's `build.gradle` and replace the existing `dependencies` block (since we don't need any test dependencies) with:
+
+```groovy
+dependencies {
+    compileOnly fileTree("libs")
+}
+```
+
+After a Gradle sync/reimport, the compile errors will be gone. Build a new JAR through the Gradle pane like before. You can see in `build/classes/java/main/com/example/mp/logic` that a class file was only generated for `ComplexPolynomial`, not `ComplexNumber`. Copy the new JAR from `build/libs` into the Android Studio project's `provided` folder, renamed `polynomial.jar`. Register it as a new segment:
+
+```kotlin
+register("polynomial") {
+    addJars("polynomial")
+    removeClasses("logic/ComplexPolynomial")
+}
+```
+
+And create a new checkpoint:
+
+```kotlin
+register("demo") {
+    segments("arithmetic", "polynomial")
+}
+```
+
+To try it out, edit `grade.yaml` to specify the new `demo` checkpoint and enable `useProvided`. After a Gradle sync, all tests will pass!
+
+Just for fun, let's also demonstrate the ability to mix and match classes. Temporarily change the `demo` checkpoint registration to use only the `polynomial` segment. The multiplication test in `Checkpoint0Test` will fail again, as will `evaluate_isCorrect` in `Checkpoint1Test`, but `plus_isCorrect` in `Checkpoint1Test` will pass thanks to the correct `ComplexPolynomial`! (I intentionally made that last test weak enough to pass with only real-real multiplication working since its goal is to test polynomial addition rather than complex-complex multiplication.)
+
+In the next chapter, we'll get into Android components and how to provide them.
