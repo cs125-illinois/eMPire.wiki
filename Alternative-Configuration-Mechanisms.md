@@ -22,4 +22,4 @@ segments:
   welcome: false
 ```
 
-While more flexible, this strategy allows a combinatorial explosion of possibilities which may be very time-consuming for you to test. If one class is revised in multiple checkpoints, you might provide mutually exclusive segments (representing different versions of the class) that students shouldn't be able to enable simultaneously.
+While more flexible, this strategy allows a combinatorial explosion of possibilities which may be very time-consuming for you to test. If one class is revised in multiple checkpoints, you might provide mutually exclusive segments (representing different versions of the class) that students shouldn't be able to enable simultaneously. You must also be careful that students cannot enable provided components for the part of the project you're currently grading. Therefore, the student `segments` map is ignored unless you call `allowArbitrarySegmentCombination()` in the `eMPire` Gradle configuration block.
