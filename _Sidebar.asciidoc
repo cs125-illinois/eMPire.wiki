@@ -13,4 +13,4 @@ Table of contents:
 . https://github.com/cs125-illinois/eMPire/wiki/Runtime-ID-Lookup[Runtime ID Lookup]
 . Extra Chimerization Tricks
 . Injectors
-. Alternative Configuration Mechanisms
+. https://github.com/cs125-illinois/eMPire/wiki/Alternative-Configuration-Mechanisms[Alternative Configuration Mechanisms]
