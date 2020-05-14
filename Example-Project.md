@@ -56,7 +56,7 @@ buildscript {
 
 plugins {
     id("com.android.application")
-    id("edu.illinois.cs.cs125.empire") version "2020.1.4"
+    id("edu.illinois.cs.cs125.empire") version "2020.1.5"
 }
 
 android {
