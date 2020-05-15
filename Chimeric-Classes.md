@@ -171,4 +171,106 @@ public class Checkpoint2Test {
 }
 ```
 
-These both fail. The student won't be able to make that functionality work until their activity can evaluate the polynomial, so they have to complete that part of Checkpoint 1 before they can work on this part of Checkpoint 2.
+These both fail. The student won't be able to make that functionality work until their activity can evaluate the polynomial, so they have to complete that part of Checkpoint 1 before they can work on this part of Checkpoint 2. We would like it to be possible to get credit for updating the `displayResult` function without having finished the rest of the activity.
+
+## Chimera project
+
+Providing `QuadraticActivity` as an AAR would not help this student because our provided version would clobber their entire activity class. Instead, we want to fuse the student's `displayResult` function with our version of the rest of the activity. Such fusion classes are called *chimeras*.
+
+Create a new Android Studio project from the No Activity template, name it "Quadratic Chimera", and set its package to `com.example.mp.provided.quadratic`. Remove the `<application>` attributes from the manifest and delete all the resources like when creating a provided AAR. Adjust the app `build.gradle` like before to turn the project into an Android library.
+
+Chimeras are added to the student project differently than provided AARs. The provided class that will be fused with the student's method must be packaged into a JAR, not an AAR. But Android resources can only be added to a project by an AAR, so if a chimera is to be accompanied by Android resources, we need to create two artifacts: a JAR with only the provided class and an AAR without the provided class. (Technically we don't really need to provide any Android resources for this specific purpose&mdash;the student version of the activity layout resource could be found at runtime with `getIdentifier`&mdash;but it's a good demonstration.) Fortunately Android Gradle can help us separate items into *source sets* associated with different [*build variants*](https://developer.android.com/studio/build/build-variants). Here's our library's final `build.gradle` file:
+
+```groovy
+apply plugin: 'com.android.library'
+
+android {
+    compileSdkVersion 29
+    buildToolsVersion "29.0.3"
+
+    defaultConfig {
+        minSdkVersion 24
+        targetSdkVersion 29
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = '8'
+        targetCompatibility = '8'
+    }
+
+    flavorDimensions 'component'
+    productFlavors {
+        resx {}
+        chimera {}
+    }
+
+}
+
+dependencies {
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+    compileOnly 'androidx.appcompat:appcompat:1.1.0'
+}
+```
+
+We declare two *flavors*, each of which will get its own set of build tasks. Either source set can refer to items in the standard `main` source set, but not vice versa. They can also both use dependencies, speaking of which, you need to add both `arithmetic.jar` and `polynomial.jar` to the `libs` folder so our activity code can compile.
+
+In the `main` source set's `res` folder, create a `layout` folder, copy-paste our `activity_quadratic.xml` file into it, and rename that XML file `qc_activity_quadratic.xml` to avoid collisions with the student version. Let's make the button's background color an intense `#0000FF` so we can tell that our provided layout is being used.
+
+Now we need to create a class that will only be included in the chimera JAR. Create a new folder called `chimera` directly inside `src`. This corresponds to the flavor we created in `build.gradle`. Inside it, create a folder called `java`, which should turn blue to indicate that Android Studio recognized it as a Java source set. Create our `com.example.mp` package inside that. Like when providing AARs, create a Java class (though not with an activity template this time!) called `QuadraticActivity` to provide the parts of the activity from Checkpoint 1:
+
+```java
+package com.example.mp;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.os.Bundle;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import com.example.mp.logic.ComplexNumber;
+import com.example.mp.logic.ComplexPolynomial;
+import com.example.mp.provided.quadratic.R;
+
+public class QuadraticActivity extends AppCompatActivity {
+
+    private TextView polynomialResultLabel;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.qc_activity_quadratic);
+
+        polynomialResultLabel = findViewById(R.id.polynomialResult);
+        findViewById(R.id.evaluate).setOnClickListener(unused -> onEvaluateClicked());
+    }
+
+    private void onEvaluateClicked() {
+        ComplexPolynomial goldenPolynomial = new ComplexPolynomial(
+            new ComplexNumber(-1, 0),
+            new ComplexNumber(-1, 0),
+            new ComplexNumber(1, 0)
+        );
+        EditText xReal = findViewById(R.id.xReal);
+        EditText xImaginary = findViewById(R.id.xImaginary);
+        ComplexNumber x = new ComplexNumber(
+            Integer.parseInt(xReal.getText().toString()),
+            Integer.parseInt(xImaginary.getText().toString()
+        ));
+        displayResult(goldenPolynomial.evaluate(x));
+    }
+
+    private void displayResult(ComplexNumber number) {
+        polynomialResultLabel.setText(number.getReal() + " + " + number.getImaginary() + "i");
+    }
+
+}
+```
