@@ -11,6 +11,6 @@ Table of contents:
 [upperalpha]
 . https://github.com/cs125-illinois/eMPire/wiki/Type-Definition-Libraries[Type Definition Libraries]
 . https://github.com/cs125-illinois/eMPire/wiki/Runtime-ID-Lookup[Runtime ID Lookup]
-. Extra Chimerization Tricks
+. https://github.com/cs125-illinois/eMPire/wiki/Extra-Chimerization-Tricks[Extra Chimerization Tricks]
 . Injectors
 . https://github.com/cs125-illinois/eMPire/wiki/Alternative-Configuration-Mechanisms[Alternative Configuration Mechanisms]
