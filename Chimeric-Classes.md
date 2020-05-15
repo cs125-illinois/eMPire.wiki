@@ -269,13 +269,11 @@ public class QuadraticActivity extends AppCompatActivity {
     }
 
     private void displayResult(ComplexNumber number) {
-        polynomialResultLabel.setText(number.getReal() + " + " + number.getImaginary() + "i");
+        // Will be replaced with student version during chimerization
     }
 
 }
 ```
-
-Notice that the `displayResult` implementation is still the version we initially gave to students, not the finished Checkpoint 2 version. It will be swapped out during chimerization with the student's version.
 
 ## Registering chimeras
 
@@ -315,7 +313,7 @@ Run `Checkpoint2Test` again. The tests pass! Our version of `onEvaluateClicked` 
 
 If you were writing provided components for Checkpoint 2, you would want to create an AAR containing a fully complete `QuadraticActivity` and its UI, then add that with the normal `addAars` directive. Segments with chimeras should only be applied during the checkpoint that students are making the second round of changes to the component.
 
-In addition to the method of the name you specify in the `chimera` directive, the chimerization process takes all methods and fields from the student class with names not used by the provided version. So the student's `onCreate` and `onEvaluateClicked` function here were clobbered, but if they had added helper functions, those would have been kept. Preserved student methods will see the provided methods' changes to fields as long as those fields have the same name in both versions like our `polynomialResultLabel` does here. (If those fields are private, obfuscators will probably mangle their name by default. Shared fields from code given to the student should be preserved, e.g. with the [`@Keep`](https://developer.android.com/reference/androidx/annotation/Keep) annotation from AndroidX.) No inner classes of the student class will be preserved.
+In addition to the method of the name you specify in the `chimera` directive, the chimerization process takes all methods and fields from the student class that do not conflict with members from the provided version. So the student's `onCreate` and `onEvaluateClicked` function here were clobbered, but if the student had added helper functions, those would have been kept. Preserved student methods will see the provided methods' changes to fields as long as those fields have the same name in both versions like our `polynomialResultLabel` does here. Indeed, since the student `onCreate` doesn't run in this case, a fact which you can test by commenting out its assignment statement, sharing of fields is necessary. (If those fields are private, obfuscators will probably mangle their names by default. Shared fields from code given to the student should be preserved, e.g. with the [`@Keep`](https://developer.android.com/reference/androidx/annotation/Keep) annotation from AndroidX.) No inner classes of the student class will be preserved.
 
 There are a few other tricks you can play with chimeras described in Appendix C. However, you should try to keep chimerized methods themselves as simple as possible. Again, it is ideal to design the project so that most parts can be cleanly swapped out.
 
