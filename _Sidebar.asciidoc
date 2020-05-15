@@ -9,7 +9,7 @@ Table of contents:
 . https://github.com/cs125-illinois/eMPire/wiki/Chimeric-Classes[Chimeric Classes]
 
 [upperalpha]
-. Type Definition Libraries
+. https://github.com/cs125-illinois/eMPire/wiki/Type-Definition-Libraries[Type Definition Libraries]
 . https://github.com/cs125-illinois/eMPire/wiki/Runtime-ID-Lookup[Runtime ID Lookup]
 . Extra Chimerization Tricks
 . Injectors
