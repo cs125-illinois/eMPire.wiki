@@ -274,3 +274,41 @@ public class QuadraticActivity extends AppCompatActivity {
 
 }
 ```
+
+Notice that the `displayResult` implementation is still the version we initially gave to students, not the finished Checkpoint 2 version. It will be swapped out during chimerization with the student's version.
+
+## Registering chimeras
+
+To compile a JAR (not an AAR!) for our chimera, run the `createFullJarChimeraDebug` Gradle task in the "other" category of app tasks. This task compiles code from our `chimera` source set, producing a JAR named `full.jar` in `app/build/intermediates/full_jar/chimeraDebug`. Copy-paste that into the Machine Project's `provided` folder, renaming it `chimera-quadratic.jar` along the way. To compile an AAR containing our layout resource but not the chimera class, run the `assembleResxDebug` task, also from the "other" category. We never created any code files in a `resx` source set, so all this variant gets is resources. Its output is `app-resx-debug.aar` in `app/build/outputs/aar`. Copy-paste that into the `provided` folder, renaming it `quadraticui.aar`.
+
+In the eMPire Gradle configuration, create a new segment. Provide the AAR with `addAars` like before. To register a chimera, use the `chimera` directive, specifying the source JAR, the class name relative to the `excludedSrcPath`, and the name of the method to take from the student version.
+
+```kotlin
+register("quadratic") {
+    addAars("quadraticui")
+    chimera("chimera-quadratic.jar", "QuadraticActivity", "displayResult")
+}
+```
+
+Register a new checkpoint to provide this chimera in addition to the previous components:
+
+```kotlin
+register("2") {
+    segments("arithmetic", "accumulator", "welcome", "polynomial", "quadratic")
+}
+```
+
+Try setting the student YAML file to use provided components for Checkpoint 2. Run `Checkpoint1Test`. All three tests pass! If you run the app in the emulator, you'll see that the Evaluate button is extremely blue, showing that the layout from the latest AAR is being used. If you run `Checkpoint2Test`, you'll see that its two tests still fail: the incomplete `displayResult` implementation is running. Now without filling in `onEvaluateClicked`, finish implementing `displayResult` in the student code:
+
+```java
+private void displayResult(ComplexNumber number) {
+    polynomialResultLabel.setText(number.getReal() + " + " + number.getImaginary() + "i");
+    if (number.getReal() > 0) {
+        polynomialResultLabel.setTextColor(Color.GREEN);
+    } else {
+        polynomialResultLabel.setTextColor(Color.RED);
+    }
+}
+```
+
+Run `Checkpoint2Test` again. The tests pass!
