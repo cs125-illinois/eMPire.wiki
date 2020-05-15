@@ -35,3 +35,7 @@ private void addLineReflective(LatLng start, LatLng end) {
 
 ## Reverse chimerization
 
+The chimerization process will only replace the method of the one specified name with the student's version, but it will also take all student methods and fields whose signatures do not conflict with those of any provided members. You can therefore create chimeras that preserve all student methods except one you want to provide by creating a class containing only that one method and setting the method in the `chimera` directive to any student method's name. Watch out for default constructors&mdash;if the student's zero-argument constructor is important, give your class a private constructor with some other signature to avoid clobbering the student's. You may need to use reflection to call student methods of the chimeric class without defining them yourself.
+
+## Camouflage
+
