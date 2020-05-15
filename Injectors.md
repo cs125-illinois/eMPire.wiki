@@ -54,4 +54,4 @@ protected void onCreate(Bundle bundle) {
 }
 ```
 
-Segments with injectors will have both an `addAars` directive to add the injector class and resources to the app, and an `injector` directive to inject the call. The parameters to `injector` are the target student class name relative to `excludedSrcPath`, the name of the student method to inject the calls into (usually `onCreate`), the name of your injector class, and the name of your static injector method (default `inject`).
+Segments with injectors will have both an `addAars` directive to add the injector class and resources to the app, and an `injector` directive to inject the call. The parameters to `injector` are the target student class name relative to `excludedSrcPath`, the name of the student method to inject the calls into (usually `onCreate`), the name of your injector class, and the name of your static injector method (default `inject`). Since injectors don't replace any student classes, no `removeClasses` directive is needed.
