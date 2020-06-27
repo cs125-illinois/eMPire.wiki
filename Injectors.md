@@ -45,7 +45,7 @@ Just like normal library classes, the injector class is added to the app and doe
 protected void onCreate(Bundle bundle) {
     super.onCreate(bundle);
     setContentView(R.layout.activity_example);
-    if (getIntent().hasExtra("name")) {
+    if (!getIntent().hasExtra("name")) {
         Injector.inject(this); // injected
         return;
     }
